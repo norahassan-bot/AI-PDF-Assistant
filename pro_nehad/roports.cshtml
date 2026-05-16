@@ -1,0 +1,175 @@
+reports: @model SmartParking.ViewModels.ReportViewModel
+@{
+    ViewData["Title"] = "Reports";
+    Layout = "_AdminLayout";
+}
+
+<!-- Summary Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card admin-stat-purple">
+            <div class="admin-stat-icon"><i class="bi bi-cash-stack"></i></div>
+            <div class="admin-stat-info">
+                <p class="admin-stat-label">Total Revenue</p>
+                <h3 class="admin-stat-value">$@Model.TotalRevenue.ToString("F2")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card admin-stat-blue">
+            <div class="admin-stat-icon"><i class="bi bi-calendar-month"></i></div>
+            <div class="admin-stat-info">
+                <p class="admin-stat-label">This Month</p>
+                <h3 class="admin-stat-value">$@Model.MonthRevenue.ToString("F2")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card admin-stat-green">
+            <div class="admin-stat-icon"><i class="bi bi-calendar-check"></i></div>
+            <div class="admin-stat-info">
+                <p class="admin-stat-label">Total Bookings</p>
+                <h3 class="admin-stat-value">@Model.TotalBookings</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="admin-stat-card admin-stat-orange">
+            <div class="admin-stat-icon"><i class="bi bi-people"></i></div>
+            <div class="admin-stat-info">
+                <p class="admin-stat-label">Total Users</p>
+                <h3 class="admin-stat-value">@Model.TotalUsers</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Buttons -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h6 class="admin-card-title"><i class="bi bi-download me-2"></i>Export Reports</h6>
+    </div>
+    <div class="admin-card-body">
+        <p class="text-muted small mb-3">Download reports directly to your computer as files you can open in Excel.</p>
+        <div class="d-flex gap-3 flex-wrap">
+            <a asp-action="ExportRevenueExcel" class="sp-btn-primary">
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i>Download Revenue Report (.csv)
+            </a>
+            <a asp-action="ExportBookingsCsv" class="sp-btn-outline">
+                <i class="bi bi-file-earmark-text me-2"></i>Download All Bookings (.csv)
+            </a>
+        </div>
+        <p class="text-muted mt-3" style="font-size:12px">
+            <i class="bi bi-info-circle me-1"></i>
+            CSV files open directly in Microsoft Excel, Google Sheets, or any spreadsheet app.
+        </p>
+    </div>
+</div>
+
+<!-- Revenue Chart -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h6 class="admin-card-title"><i class="bi bi-bar-chart me-2"></i>Revenue — Last 30 Days</h6>
+    </div>
+    <div class="admin-card-body">
+        <canvas id="revenueChart" height="100"></canvas>
+    </div>
+</div>
+
+<!-- Lot Occupancy -->
+<div class="admin-card mb-4">
+    <div class="admin-card-header">
+        <h6 class="admin-card-title"><i class="bi bi-building me-2"></i>Lot Performance</h6>
+    </div>
+    <div class="admin-card-body">
+        @foreach (var lot in Model.LotStats)
+        {
+            <div class="mb-4">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="fw-semibold">@lot.LotName</span>
+                    <span class="text-muted small">@lot.Occupied / @lot.Total spots occupied (@lot.Percent%)</span>
+                </div>
+                <div class="sp-progress">
+                    <div class="sp-progress-bar @(lot.Percent > 80 ? "sp-progress-red" : lot.Percent > 50 ? "sp-progress-yellow" : "sp-progress-green")"
+                         style="width:@lot.Percent%"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-1 small text-muted">
+                    <span>@lot.Available available</span>
+                    <span>@lot.Occupied occupied</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Recent Bookings Table -->
+<div class="admin-card">
+    <div class="admin-card-header">
+        <h6 class="admin-card-title"><i class="bi bi-clock-history me-2"></i>Recent Bookings</h6>
+        <span class="text-muted small">Last 50 bookings</span>
+    </div>
+    <div class="admin-card-body p-0">
+        <div class="sp-table-wrapper">
+            <table class="table sp-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>User</th>
+                        <th>Lot / Spot</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.RecentBookings)
+                    {
+                        <tr>
+                            <td><code class="small">@b.Reference</code></td>
+                            <td>@b.UserName</td>
+                            <td><span class="text-muted">@b.LotName</span> / <strong>@b.SpotNumber</strong></td>
+                            <td class="small text-muted">@b.StartTime.ToString("MMM dd, HH:mm")</td>
+                            <td><span class="sp-status-badge sp-status-@b.Status.ToString().ToLower()">@b.Status</span></td>
+                            <td class="fw-semibold text-primary">$@b.Amount.ToString("F2")</td>
+                        </tr>
+                    }
+                    @if (!Model.RecentBookings.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">No bookings yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const ctx = document.getElementById('revenueChart').getContext('2d');
+const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Last30Days));
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: data.map(d => d.Label),
+        datasets: [{
+            label: 'Revenue ($)',
+            data: data.map(d => d.Amount),
+            borderColor: 'rgba(99,102,241,1)',
+            backgroundColor: 'rgba(99,102,241,0.08)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { ticks: { maxTicksLimit: 10 } },
+            y: { beginAtZero: true, ticks: { callback: v => '$' + v } }
+        }
+    }
+});
+</script>
+}

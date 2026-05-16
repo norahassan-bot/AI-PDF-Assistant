@@ -1,0 +1,131 @@
+booking details: @model Booking
+@{
+    ViewData["Title"] = $"Booking {Model?.BookingReference}";
+    Layout = "_AdminLayout";
+}
+
+@if (Model == null)
+{
+    <p class="text-muted">Booking not found.</p>
+}
+else
+{
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h5 class="fw-bold mb-1">Booking: @Model.BookingReference</h5>
+            <span class="sp-status-badge sp-status-@Model.Status.ToString().ToLower()">@Model.Status</span>
+        </div>
+        <a asp-action="Bookings" class="sp-btn-outline sp-btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-card mb-4">
+                <div class="admin-card-header"><h6 class="admin-card-title"><i class="bi bi-person me-2"></i>User Info</h6></div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Full Name</label>
+                            <p class="fw-semibold">@Model.User.FullName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Email</label>
+                            <p class="fw-semibold">@Model.User.Email</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card mb-4">
+                <div class="admin-card-header"><h6 class="admin-card-title"><i class="bi bi-building me-2"></i>Parking Info</h6></div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="text-muted small">Lot</label>
+                            <p class="fw-semibold">@Model.ParkingSpot.ParkingLot.Name</p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Spot</label>
+                            <p class="fw-semibold">@Model.ParkingSpot.SpotNumber</p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Floor</label>
+                            <p class="fw-semibold">Floor @Model.ParkingSpot.Floor</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Start</label>
+                            <p class="fw-semibold">@Model.StartTime.ToString("MMM dd, yyyy HH:mm")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">End</label>
+                            <p class="fw-semibold">@Model.EndTime?.ToString("MMM dd, yyyy HH:mm")</p>
+                        </div>
+                        @if (Model.ActualEntryTime.HasValue)
+                        {
+                            <div class="col-md-6">
+                                <label class="text-muted small">Actual Entry</label>
+                                <p class="fw-semibold text-success">@Model.ActualEntryTime.Value.ToString("MMM dd, yyyy HH:mm")</p>
+                            </div>
+                        }
+                        @if (Model.ActualExitTime.HasValue)
+                        {
+                            <div class="col-md-6">
+                                <label class="text-muted small">Actual Exit</label>
+                                <p class="fw-semibold text-danger">@Model.ActualExitTime.Value.ToString("MMM dd, yyyy HH:mm")</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header"><h6 class="admin-card-title"><i class="bi bi-cash me-2"></i>Payment</h6></div>
+                <div class="admin-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="text-muted small">Pricing Type</label>
+                            <p class="fw-semibold">@Model.PricingType</p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Estimated Cost</label>
+                            <p class="fw-semibold">$@Model.EstimatedCost.ToString("F2")</p>
+                        </div>
+                        @if (Model.ActualCost.HasValue)
+                        {
+                            <div class="col-md-4">
+                                <label class="text-muted small">Actual Cost</label>
+                                <p class="fw-semibold text-primary fs-5">$@Model.ActualCost.Value.ToString("F2")</p>
+                            </div>
+                        }
+                        <div class="col-md-4">
+                            <label class="text-muted small">Paid</label>
+                            <p class="fw-semibold">@(Model.IsPaid ? "✅ Yes" : "⏳ No")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            @if (!string.IsNullOrEmpty(Model.QrCodeEntry))
+            {
+                <div class="admin-card text-center mb-4">
+                    <div class="admin-card-header"><h6 class="admin-card-title">Entry QR Code</h6></div>
+                    <div class="admin-card-body">
+                        <img src="@Model.QrCodeEntry" alt="QR" style="width:160px;height:160px;" />
+                        <p class="text-muted small mt-2">@Model.BookingReference</p>
+                    </div>
+                </div>
+            }
+            <div class="admin-card">
+                <div class="admin-card-header"><h6 class="admin-card-title">Metadata</h6></div>
+                <div class="admin-card-body">
+                    <p class="small text-muted mb-1">Created</p>
+                    <p class="small fw-semibold mb-3">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                    <p class="small text-muted mb-1">Updated</p>
+                    <p class="small fw-semibold mb-0">@Model.UpdatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}

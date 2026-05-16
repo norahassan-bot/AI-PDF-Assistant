@@ -1,0 +1,73 @@
+users: @model List<ApplicationUser>
+@{
+    ViewData["Title"] = "Users";
+    Layout = "_AdminLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-1">All Users</h5>
+        <p class="text-muted small mb-0">@Model.Count registered user(s)</p>
+    </div>
+</div>
+
+<div class="admin-card">
+    <div class="admin-card-body p-0">
+        <div class="sp-table-wrapper">
+            <table class="table sp-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr class="@(!user.IsActive ? "table-secondary" : "")">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="sp-avatar sp-avatar-sm">@user.FullName.Substring(0, 1).ToUpper()</div>
+                                    <span class="fw-semibold">@user.FullName</span>
+                                </div>
+                            </td>
+                            <td class="text-muted small">@user.Email</td>
+                            <td class="small">@(user.PhoneNumber ?? "—")</td>
+                            <td class="small text-muted">@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success-subtle text-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary">Disabled</span>
+                                }
+                            </td>
+                            <td>
+                                <form asp-action="ToggleUser" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit"
+                                            class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                            onclick="return confirm('@(user.IsActive ? "Disable" : "Enable") this user?')">
+                                        <i class="bi @(user.IsActive ? "bi-person-slash" : "bi-person-check")"></i>
+                                        @(user.IsActive ? "Disable" : "Enable")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-5">No users found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
